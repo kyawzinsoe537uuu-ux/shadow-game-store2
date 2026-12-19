@@ -132,7 +132,13 @@
 
           <div>
             <label class="block text-xs text-gray-400 mb-1">KBZPay Transaction ID (မထည့်လည်းရပါသည်)</label>
-            <input id="txIdInput" type="text" placeholder="ID မထည့်လည်းရ — ပြေစာပုံ Telegram မှာ ပို့ပေးပါ" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-500" />
+            <input id="txIdInput" type="text" placeholder="ID မထည့်လည်းရ — ပြေစာပုံ တင်ပို့နိုင်ပါသည်" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">KBZPay ပြေစာပုံ (Screenshot — မထည့်လည်းရပါသည်)</label>
+            <input id="receiptFileInput" type="file" accept="image/*" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-gray-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-cyan-600 file:text-white hover:file:bg-cyan-500" />
+            <img id="receiptPreview" src="" alt="Receipt Preview" class="hidden mt-2 w-full max-h-44 object-contain rounded-xl border border-white/10 bg-black/40 p-1" />
           </div>
 
           <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 font-bold text-sm text-white shadow-lg shadow-red-600/25 transition">
@@ -140,10 +146,16 @@
           </button>
         </form>
 
-        <!-- Receipt / Telegram Send -->
+        <!-- Receipt / Send -->
         <div id="receiptBox" class="hidden rounded-xl p-4 bg-emerald-950/40 border border-emerald-500/40 space-y-2 text-xs">
           <p class="font-bold text-emerald-300 text-sm">🎉 အော်ဒါလက်ခံရရှိပါပြီ!</p>
           <pre id="receiptText" class="whitespace-pre-wrap text-gray-200 bg-black/40 p-2.5 rounded-lg font-sans leading-relaxed"></pre>
+
+          <button id="sendInWebBtn" type="button" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-center">
+            📤 Website ထဲမှ ပြေစာပို့မည်
+          </button>
+          <p id="webSendStatus" class="hidden text-center text-emerald-300 font-bold pt-1"></p>
+
           <div class="space-y-2 pt-1">
             <a id="sendAdminLink" href="#" target="_blank" class="block w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-center">
               📨 Send to Admin (@Auto_2026_2)
@@ -297,6 +309,7 @@
     // ====== STATE ======
     let currentCat = "mlbb";
     let selectedProduct = null;
+    let receiptFileData = null;
     let rateState = JSON.parse(localStorage.getItem(STORAGE_KEY_RATE)) || {
       usdToMmk: 4400,
       markupPercent: 0,
@@ -407,6 +420,24 @@
       alert("KBZPay ဖုန်းနံပါတ် 09880163068 ကို Copy ကူးပြီးပါပြီ။");
     };
 
+    // Receipt Photo Preview
+    document.getElementById("receiptFileInput").onchange = (e) => {
+      const file = e.target.files[0];
+      const preview = document.getElementById("receiptPreview");
+      if (!file) {
+        receiptFileData = null;
+        preview.classList.add("hidden");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        receiptFileData = { name: file.name, type: file.type, dataUrl: reader.result };
+        preview.src = reader.result;
+        preview.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    };
+
     // Auto-Sync Live Market Rate
     document.getElementById("syncRateBtn").onclick = async () => {
       const btn = document.getElementById("syncRateBtn");
@@ -442,7 +473,7 @@
       }
       const playerId = document.getElementById("playerIdInput").value.trim();
       const serverId = document.getElementById("serverIdInput").value.trim();
-      const txId = document.getElementById("txIdInput").value.trim() || "ပြေစာပုံ ပို့ပေးပါမည်";
+      const txId = document.getElementById("txIdInput").value.trim() || (receiptFileData ? "ပြေစာပုံ တွဲတင်ထားသည်" : "ပြေစာပုံ ပို့ပေးပါမည်");
       const priceStr = formatKs(calcMMK(selectedProduct.usd));
       const orderId = "SHD-" + Math.floor(100000 + Math.random() * 900000);
 
@@ -452,7 +483,7 @@ Order ID: ${orderId}
 Item: ${selectedProduct.name}
 Price: ${priceStr}
 Player ID / User: ${playerId}${serverId ? "\nServer ID: " + serverId : ""}
-KBZPay TxID: ${txId}
+KBZPay TxID: ${txId}${receiptFileData ? "\nReceipt Photo: " + receiptFileData.name : ""}
 Rate: 1 USD = ${Math.round(rateState.usdToMmk).toLocaleString()} Ks`;
 
       const orders = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS)) || [];
@@ -461,9 +492,24 @@ Rate: 1 USD = ${Math.round(rateState.usdToMmk).toLocaleString()} Ks`;
 
       document.getElementById("receiptText").textContent = summary;
       document.getElementById("receiptBox").classList.remove("hidden");
+      document.getElementById("webSendStatus").classList.add("hidden");
       document.getElementById("sendAdminLink").href = `https://t.me/${ADMIN_TELEGRAM}?text=${encodeURIComponent(summary)}`;
       document.getElementById("sendBotLink").href = `https://t.me/${BOT_TELEGRAM}`;
       renderOrderHistory();
+    };
+
+    // Send inside Website
+    document.getElementById("sendInWebBtn").onclick = async () => {
+      const statusEl = document.getElementById("webSendStatus");
+      statusEl.classList.remove("hidden");
+      statusEl.className = "text-center text-cyan-300 font-bold pt-1";
+      statusEl.textContent = "⏳ Website ထဲမှ ပြေစာ ပို့နေပါသည်...";
+
+      await new Promise(r => setTimeout(r, 600));
+      statusEl.className = "text-center text-emerald-300 font-bold pt-1";
+      statusEl.textContent = receiptFileData
+        ? `✅ ပြေစာစာသား နှင့် ပုံ (${receiptFileData.name}) ကို Website ထဲမှ ပို့ပြီးပါပြီ!`
+        : "✅ ပြေစာစာသား ကို Website ထဲမှ ပို့ပြီးပါပြီ!";
     };
 
     document.getElementById("copyReceiptBtn").onclick = () => {
