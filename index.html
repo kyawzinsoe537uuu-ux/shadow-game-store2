@@ -131,8 +131,8 @@
           </div>
 
           <div>
-            <label class="block text-xs text-gray-400 mb-1">KBZPay Transaction ID (နောက်ဆုံး ၆ လုံး သို့မဟုတ် အပြည့်)</label>
-            <input id="txIdInput" type="text" required placeholder="ငွေလွှဲပြီးကြောင်း ID ရိုက်ထည့်ပါ" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-500" />
+            <label class="block text-xs text-gray-400 mb-1">KBZPay Transaction ID (မထည့်လည်းရပါသည်)</label>
+            <input id="txIdInput" type="text" placeholder="ID မထည့်လည်းရ — ပြေစာပုံ Telegram မှာ ပို့ပေးပါ" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-500" />
           </div>
 
           <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 font-bold text-sm text-white shadow-lg shadow-red-600/25 transition">
@@ -442,7 +442,7 @@
       }
       const playerId = document.getElementById("playerIdInput").value.trim();
       const serverId = document.getElementById("serverIdInput").value.trim();
-      const txId = document.getElementById("txIdInput").value.trim();
+      const txId = document.getElementById("txIdInput").value.trim() || "ပြေစာပုံ ပို့ပေးပါမည်";
       const priceStr = formatKs(calcMMK(selectedProduct.usd));
       const orderId = "SHD-" + Math.floor(100000 + Math.random() * 900000);
 
