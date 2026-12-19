@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHADOW GAME STORE — Game Top-Up & Telegram Premium</title>
+  <link rel="icon" type="image/png" href="Shadow Game Store Crowned Gaming Emblem.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Padauk', system-ui, -apple-system, sans-serif;
+      background-color: #0a0a0f;
+      color: #f3f4f6;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(239, 68, 68, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.12), transparent 35%);
+    }
+    .font-gaming { font-family: 'Orbitron', sans-serif; }
+    .neon-card {
+      background: rgba(18, 18, 28, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.2s ease;
+    }
+    .neon-card:hover {
+      border-color: rgba(239, 68, 68, 0.6);
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.18);
+    }
+    .neon-card.selected {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#0a0a0f]/85 border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="Shadow Game Store Crowned Gaming Emblem.png" alt="SHADOW GAME STORE" class="w-12 h-12 rounded-xl object-cover border border-red-500/50 shadow-lg shadow-red-500/30" />
+        <div>
+          <h1 class="font-gaming text-lg sm:text-xl font-extrabold tracking-wider text-white">
+            SHADOW <span class="text-red-500">GAME</span> STORE
+          </h1>
+          <p class="text-xs text-gray-400">MLBB • PUBG • Free Fire • Genshin • HOK • Telegram</p>
+        </div>
+      </div>
+
+      <!-- Live Exchange Rate Badge, Support & Owner Controls -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <a href="https://t.me/Auto_2026_2" target="_blank" class="text-xs px-3 py-1.5 rounded-full bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-200 transition">
+          💬 Admin ဆက်သွယ်ရန်
+        </a>
+        <div id="rateBadge" class="text-xs px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span>1 USD = <strong id="headerRate">4,400</strong> Ks</span>
+        </div>
+        <button id="openAdminBtn" class="text-xs px-3 py-1.5 rounded-full bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-red-200 transition">
+          ⚙ Auto Rate / စျေးနှုန်းပြင်မည်
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Left 2 Columns: Products -->
+    <section class="lg:col-span-2 space-y-5">
+      <!-- Live Price Banner -->
+      <div class="rounded-2xl p-4 bg-gradient-to-r from-red-950/60 via-[#12121c] to-cyan-950/50 border border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">အော်တို စျေးနှုန်းချိန်ညှိစနစ် (Auto Live Price)</h2>
+          <p class="text-xs text-gray-300">
+            နောက်ဆုံး အပ်ဒိတ်: <span id="lastUpdatedText" class="text-cyan-300">မလုပ်ရသေးပါ</span> • Markup: <span id="markupBadge" class="text-red-300">0%</span>
+          </p>
+        </div>
+        <button id="syncRateBtn" class="text-xs font-bold px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white transition shadow-lg shadow-cyan-600/20">
+          🔄 Auto-Sync Live Market
+        </button>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="flex flex-wrap gap-2" id="categoryTabs">
+        <button data-cat="mlbb" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-red-600 text-white">MLBB</button>
+        <button data-cat="pubg" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white/5 hover:bg-white/10 text-gray-300">PUBG Mobile</button>
+        <button data-cat="ff" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white/5 hover:bg-white/10 text-gray-300">Free Fire</button>
+        <button data-cat="genshin" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white/5 hover:bg-white/10 text-gray-300">Genshin Impact</button>
+        <button data-cat="hok" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white/5 hover:bg-white/10 text-gray-300">Honor of Kings</button>
+        <button data-cat="tg" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white/5 hover:bg-white/10 text-gray-300">Telegram</button>
+      </div>
+
+      <!-- Products Grid -->
+      <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Right Column: Checkout & Payment -->
+    <aside class="space-y-4">
+      <div class="rounded-2xl p-5 bg-[#12121c] border border-white/10 space-y-4 sticky top-20">
+        <h3 class="text-base font-bold text-white border-b border-white/10 pb-2">🛒 အော်ဒါတင်ရန် (Checkout)</h3>
+
+        <div id="selectedBox" class="rounded-xl p-3 bg-white/5 border border-white/10 text-sm">
+          <p class="text-gray-400">ကျေးဇူးပြု၍ ပစ္စည်းတစ်ခု အရင်ရွေးချယ်ပါ။</p>
+        </div>
+
+        <form id="orderForm" class="space-y-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Game ID / UID / Telegram Username</label>
+            <input id="playerIdInput" type="text" required placeholder="ဥပမာ - 123456789 (သို့) @username" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-red-500" />
+          </div>
+          <div id="serverIdWrap">
+            <label id="serverLabel" class="block text-xs text-gray-400 mb-1">Server ID / Zone ID (MLBB / Genshin)</label>
+            <input id="serverIdInput" type="text" placeholder="ဥပမာ - 1234 (သို့) Asia" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-red-500" />
+          </div>
+
+          <!-- KBZPay Box -->
+          <div class="rounded-xl p-3.5 bg-blue-950/40 border border-blue-500/30 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-300">💙 KBZPay ငွေလွှဲရန်</span>
+              <button type="button" id="copyKpayBtn" class="text-[11px] px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white">Copy နံပါတ်</button>
+            </div>
+            <div class="text-sm">
+              <p class="text-gray-300">အမည်: <strong class="text-white">Kyawzinsoe</strong></p>
+              <p class="text-gray-300">ဖုန်း: <strong id="kpayPhone" class="text-cyan-300 font-gaming tracking-wider">09880163068</strong></p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">KBZPay Transaction ID (နောက်ဆုံး ၆ လုံး သို့မဟုတ် အပြည့်)</label>
+            <input id="txIdInput" type="text" required placeholder="ငွေလွှဲပြီးကြောင်း ID ရိုက်ထည့်ပါ" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-500" />
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 font-bold text-sm text-white shadow-lg shadow-red-600/25 transition">
+            ✅ အော်ဒါအတည်ပြုမည်
+          </button>
+        </form>
+
+        <!-- Receipt / Telegram Send -->
+        <div id="receiptBox" class="hidden rounded-xl p-4 bg-emerald-950/40 border border-emerald-500/40 space-y-2 text-xs">
+          <p class="font-bold text-emerald-300 text-sm">🎉 အော်ဒါလက်ခံရရှိပါပြီ!</p>
+          <pre id="receiptText" class="whitespace-pre-wrap text-gray-200 bg-black/40 p-2.5 rounded-lg font-sans leading-relaxed"></pre>
+          <div class="space-y-2 pt-1">
+            <a id="sendAdminLink" href="#" target="_blank" class="block w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-center">
+              📨 Send to Admin (@Auto_2026_2)
+            </a>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="copyReceiptBtn" type="button" class="py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">Copy ပြေစာ</button>
+              <a id="sendBotLink" href="#" target="_blank" class="py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-center">
+                🤖 Open Bot
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="rounded-2xl p-4 bg-[#12121c] border border-white/10 space-y-2">
+        <h4 class="text-sm font-bold text-white">📜 မကြာသေးမီက အော်ဒါမှတ်တမ်း</h4>
+        <div id="orderHistoryList" class="space-y-2 text-xs text-gray-400">
+          <p>အော်ဒါမှတ်တမ်း မရှိသေးပါ။</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Admin Modal (PIN: 1234) -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#12121c] border border-white/15 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-white text-base">⚙ Owner Auto Rate ထိန်းချုပ်မှု</h3>
+        <button id="closeAdminBtn" class="text-gray-400 hover:text-white text-lg">&times;</button>
+      </div>
+
+      <div id="pinGate" class="space-y-3">
+        <p class="text-xs text-gray-300">ဆက်လက်လုပ်ဆောင်ရန် Owner PIN နံပါတ် (Default: <code>1234</code>) ရိုက်ထည့်ပါ။</p>
+        <input id="pinInput" type="password" placeholder="PIN ရိုက်ထည့်ပါ" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-white text-sm" />
+        <button id="verifyPinBtn" class="w-full py-2 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm text-white">ဝင်မည်</button>
+      </div>
+
+      <div id="adminControls" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Base USD/MMK ငွေလဲနှုန်း (Ks)</label>
+          <input id="baseRateInput" type="number" step="50" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-white text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">
+            Markup / Discount ရာခိုင်နှုန်း: <strong id="markupValueText" class="text-cyan-300">0%</strong>
+          </label>
+          <input id="markupSlider" type="range" min="-10" max="30" step="1" value="0" class="w-full accent-red-500" />
+          <div class="flex justify-between text-[11px] text-gray-500">
+            <span>-10% (Flash Sale)</span>
+            <span>0%</span>
+            <span>+30% (Markup)</span>
+          </div>
+        </div>
+        <button id="saveAdminBtn" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-bold text-sm text-white">
+          💾 သိမ်းဆည်းပြီး စျေးနှုန်းအားလုံး ပြောင်းမည်
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-white/10 py-4 text-center text-xs text-gray-400 space-y-1">
+    <p>© 2026 SHADOW GAME STORE • Owner: Kyawzinsoe • KBZPay: 09880163068</p>
+    <p>
+      Admin: <a href="https://t.me/Auto_2026_2" target="_blank" class="text-sky-400 hover:underline">@Auto_2026_2</a>
+      • Bot: <a href="https://t.me/Shadow_Game_Store_Bot" target="_blank" class="text-cyan-400 hover:underline">@Shadow_Game_Store_Bot</a>
+    </p>
+  </footer>
+
+  <script>
+    // ====== CONFIG ======
+    const ADMIN_TELEGRAM = "Auto_2026_2";
+    const BOT_TELEGRAM = "Shadow_Game_Store_Bot";
+    const OWNER_PIN = "1234";
+    const STORAGE_KEY_RATE = "shadow_store_rate_v1";
+    const STORAGE_KEY_ORDERS = "shadow_store_orders_v1";
+
+    // Expanded Catalog (Base prices in USD, auto-converted to MMK)
+    const PRODUCTS = {
+      mlbb: [
+        { id: "ml_wp", name: "Weekly Diamond Pass", usd: 1.55, tag: "HOT" },
+        { id: "ml_wp2", name: "2x Weekly Pass", usd: 3.10 },
+        { id: "ml_tp", name: "Twilight Pass", usd: 8.80, tag: "PASS" },
+        { id: "ml_11", name: "11 Diamonds", usd: 0.22 },
+        { id: "ml_22", name: "22 Diamonds", usd: 0.42 },
+        { id: "ml_56", name: "56 Diamonds", usd: 0.90 },
+        { id: "ml_86", name: "86 Diamonds", usd: 1.25 },
+        { id: "ml_172", name: "172 Diamonds", usd: 2.50 },
+        { id: "ml_257", name: "257 Diamonds", usd: 3.70 },
+        { id: "ml_343", name: "343 Diamonds", usd: 4.95 },
+        { id: "ml_429", name: "429 Diamonds", usd: 6.15 },
+        { id: "ml_514", name: "514 Diamonds", usd: 7.35 },
+        { id: "ml_706", name: "706 Diamonds", usd: 9.80, tag: "BEST" },
+        { id: "ml_1412", name: "1412 Diamonds", usd: 19.50 },
+        { id: "ml_2195", name: "2195 Diamonds", usd: 29.50 },
+        { id: "ml_9288", name: "9288 Diamonds", usd: 118.00 }
+      ],
+      pubg: [
+        { id: "pubg_60", name: "60 UC", usd: 0.99 },
+        { id: "pubg_120", name: "120 UC", usd: 1.95 },
+        { id: "pubg_325", name: "325 UC", usd: 4.80, tag: "HOT" },
+        { id: "pubg_rp", name: "Royale Pass (Normal)", usd: 5.20, tag: "PASS" },
+        { id: "pubg_660", name: "660 UC", usd: 9.50, tag: "BEST" },
+        { id: "pubg_985", name: "985 UC", usd: 14.30 },
+        { id: "pubg_1320", name: "1320 UC", usd: 18.80 },
+        { id: "pubg_1800", name: "1800 UC", usd: 24.50 },
+        { id: "pubg_3850", name: "3850 UC", usd: 48.00 },
+        { id: "pubg_8100", name: "8100 UC", usd: 94.00 }
+      ],
+      ff: [
+        { id: "ff_wm", name: "Weekly Membership", usd: 1.65, tag: "HOT" },
+        { id: "ff_mm", name: "Monthly Membership", usd: 7.50, tag: "BEST" },
+        { id: "ff_100", name: "100 Diamonds", usd: 0.95 },
+        { id: "ff_210", name: "210 Diamonds", usd: 1.90 },
+        { id: "ff_310", name: "310 Diamonds", usd: 2.80 },
+        { id: "ff_520", name: "520 Diamonds", usd: 4.60 },
+        { id: "ff_1060", name: "1060 Diamonds", usd: 9.20 },
+        { id: "ff_2180", name: "2180 Diamonds", usd: 18.50 },
+        { id: "ff_5600", name: "5600 Diamonds", usd: 46.00 }
+      ],
+      genshin: [
+        { id: "gs_wm", name: "Blessing of the Welkin Moon", usd: 4.20, tag: "HOT" },
+        { id: "gs_60", name: "60 Genesis Crystals", usd: 0.95 },
+        { id: "gs_330", name: "330 Genesis Crystals", usd: 4.40 },
+        { id: "gs_1090", name: "1090 Genesis Crystals", usd: 13.50 },
+        { id: "gs_2240", name: "2240 Genesis Crystals", usd: 27.50, tag: "BEST" },
+        { id: "gs_3880", name: "3880 Genesis Crystals", usd: 44.50 },
+        { id: "gs_8080", name: "8080 Genesis Crystals", usd: 88.00 }
+      ],
+      hok: [
+        { id: "hok_wp", name: "Weekly Card", usd: 0.99, tag: "HOT" },
+        { id: "hok_16", name: "16 Tokens", usd: 0.25 },
+        { id: "hok_80", name: "80 Tokens", usd: 1.05 },
+        { id: "hok_240", name: "240 Tokens", usd: 2.95 },
+        { id: "hok_400", name: "400 Tokens", usd: 4.90 },
+        { id: "hok_800", name: "800 Tokens", usd: 9.60, tag: "BEST" },
+        { id: "hok_2400", name: "2400 Tokens", usd: 28.50 }
+      ],
+      tg: [
+        { id: "tg_1m", name: "Telegram Premium (1 Month)", usd: 3.99 },
+        { id: "tg_3m", name: "Telegram Premium (3 Months)", usd: 11.50, tag: "HOT" },
+        { id: "tg_6m", name: "Telegram Premium (6 Months)", usd: 19.99 },
+        { id: "tg_12m", name: "Telegram Premium (12 Months)", usd: 34.99, tag: "BEST" },
+        { id: "tg_s100", name: "100 Telegram Stars", usd: 2.10 },
+        { id: "tg_s250", name: "250 Telegram Stars", usd: 5.00 },
+        { id: "tg_s500", name: "500 Telegram Stars", usd: 9.80 },
+        { id: "tg_s1000", name: "1000 Telegram Stars", usd: 19.20 }
+      ]
+    };
+
+    // ====== STATE ======
+    let currentCat = "mlbb";
+    let selectedProduct = null;
+    let rateState = JSON.parse(localStorage.getItem(STORAGE_KEY_RATE)) || {
+      usdToMmk: 4400,
+      markupPercent: 0,
+      lastUpdated: "Default Rate"
+    };
+
+    function calcMMK(usd) {
+      const raw = usd * rateState.usdToMmk * (1 + rateState.markupPercent / 100);
+      return Math.round(raw / 100) * 100;
+    }
+
+    function formatKs(num) {
+      return num.toLocaleString("en-US") + " Ks";
+    }
+
+    function saveRateState() {
+      localStorage.setItem(STORAGE_KEY_RATE, JSON.stringify(rateState));
+      updateRateUI();
+      renderProducts();
+      renderSelectedBox();
+    }
+
+    function updateRateUI() {
+      document.getElementById("headerRate").textContent = Math.round(rateState.usdToMmk).toLocaleString("en-US");
+      document.getElementById("lastUpdatedText").textContent = rateState.lastUpdated;
+      document.getElementById("markupBadge").textContent = (rateState.markupPercent > 0 ? "+" : "") + rateState.markupPercent + "%";
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      grid.innerHTML = "";
+      PRODUCTS[currentCat].forEach(item => {
+        const price = calcMMK(item.usd);
+        const isSelected = selectedProduct && selectedProduct.id === item.id;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `neon-card rounded-2xl p-4 text-left flex flex-col justify-between gap-2 relative ${isSelected ? "selected" : ""}`;
+        card.innerHTML = `
+          ${item.tag ? `<span class="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">${item.tag}</span>` : ""}
+          <div>
+            <p class="text-sm font-bold text-white pr-10">${item.name}</p>
+            <p class="text-[11px] text-gray-400">~$${item.usd.toFixed(2)}</p>
+          </div>
+          <p class="text-base font-extrabold text-cyan-300 font-gaming">${formatKs(price)}</p>
+        `;
+        card.onclick = () => {
+          selectedProduct = item;
+          renderProducts();
+          renderSelectedBox();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function renderSelectedBox() {
+      const box = document.getElementById("selectedBox");
+      if (!selectedProduct) {
+        box.innerHTML = `<p class="text-gray-400">ကျေးဇူးပြု၍ ပစ္စည်းတစ်ခု အရင်ရွေးချယ်ပါ။</p>`;
+        return;
+      }
+      const price = calcMMK(selectedProduct.usd);
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs text-gray-400">ရွေးချယ်ထားသော ပစ္စည်း</p>
+            <p class="font-bold text-white">${selectedProduct.name}</p>
+          </div>
+          <p class="font-bold text-cyan-300 font-gaming">${formatKs(price)}</p>
+        </div>
+      `;
+    }
+
+    function renderOrderHistory() {
+      const list = document.getElementById("orderHistoryList");
+      const orders = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS)) || [];
+      if (orders.length === 0) {
+        list.innerHTML = `<p>အော်ဒါမှတ်တမ်း မရှိသေးပါ။</p>`;
+        return;
+      }
+      list.innerHTML = orders.slice(0, 5).map(o => `
+        <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+          <div class="flex justify-between text-gray-200 font-bold">
+            <span>${o.id}</span>
+            <span class="text-cyan-300">${o.price}</span>
+          </div>
+          <p class="text-[11px] text-gray-400">${o.item} • ID: ${o.playerId}</p>
+        </div>
+      `).join("");
+    }
+
+    // Category tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        currentCat = btn.dataset.cat;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.className = "tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white/5 hover:bg-white/10 text-gray-300";
+        });
+        btn.className = "tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-red-600 text-white";
+        const needsServer = currentCat === "mlbb" || currentCat === "genshin";
+        document.getElementById("serverIdWrap").style.display = needsServer ? "block" : "none";
+        renderProducts();
+      };
+    });
+
+    // Copy KPay
+    document.getElementById("copyKpayBtn").onclick = () => {
+      navigator.clipboard.writeText("09880163068");
+      alert("KBZPay ဖုန်းနံပါတ် 09880163068 ကို Copy ကူးပြီးပါပြီ။");
+    };
+
+    // Auto-Sync Live Market Rate
+    document.getElementById("syncRateBtn").onclick = async () => {
+      const btn = document.getElementById("syncRateBtn");
+      btn.textContent = "⏳ Syncing...";
+      btn.disabled = true;
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/USD");
+        const data = await res.json();
+        if (data && data.rates && data.rates.MMK) {
+          rateState.usdToMmk = Math.round(data.rates.MMK);
+          rateState.lastUpdated = new Date().toLocaleTimeString();
+          saveRateState();
+          alert(`Live Rate အပ်ဒိတ်အောင်မြင်ပါသည်! 1 USD = ${rateState.usdToMmk.toLocaleString()} Ks`);
+        } else {
+          throw new Error("No MMK rate");
+        }
+      } catch (err) {
+        rateState.lastUpdated = "Offline / Fallback (" + new Date().toLocaleTimeString() + ")";
+        saveRateState();
+        alert("အင်တာနက်/API ချိတ်ဆက်မှု မရပါသဖြင့် လက်ရှိ Base Rate ဖြင့် ဆက်လက်အသုံးပြုထားပါသည်။");
+      } finally {
+        btn.textContent = "🔄 Auto-Sync Live Market";
+        btn.disabled = false;
+      }
+    };
+
+    // Order Submit
+    document.getElementById("orderForm").onsubmit = (e) => {
+      e.preventDefault();
+      if (!selectedProduct) {
+        alert("ကျေးဇူးပြု၍ ပစ္စည်းတစ်ခု အရင်ရွေးချယ်ပါ။");
+        return;
+      }
+      const playerId = document.getElementById("playerIdInput").value.trim();
+      const serverId = document.getElementById("serverIdInput").value.trim();
+      const txId = document.getElementById("txIdInput").value.trim();
+      const priceStr = formatKs(calcMMK(selectedProduct.usd));
+      const orderId = "SHD-" + Math.floor(100000 + Math.random() * 900000);
+
+      const summary =
+`🛒 SHADOW GAME STORE ORDER
+Order ID: ${orderId}
+Item: ${selectedProduct.name}
+Price: ${priceStr}
+Player ID / User: ${playerId}${serverId ? "\nServer ID: " + serverId : ""}
+KBZPay TxID: ${txId}
+Rate: 1 USD = ${Math.round(rateState.usdToMmk).toLocaleString()} Ks`;
+
+      const orders = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS)) || [];
+      orders.unshift({ id: orderId, item: selectedProduct.name, price: priceStr, playerId });
+      localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+
+      document.getElementById("receiptText").textContent = summary;
+      document.getElementById("receiptBox").classList.remove("hidden");
+      document.getElementById("sendAdminLink").href = `https://t.me/${ADMIN_TELEGRAM}?text=${encodeURIComponent(summary)}`;
+      document.getElementById("sendBotLink").href = `https://t.me/${BOT_TELEGRAM}`;
+      renderOrderHistory();
+    };
+
+    document.getElementById("copyReceiptBtn").onclick = () => {
+      navigator.clipboard.writeText(document.getElementById("receiptText").textContent);
+      alert("ပြေစာကို Copy ကူးပြီးပါပြီ။");
+    };
+
+    // Admin Modal
+    const adminModal = document.getElementById("adminModal");
+    document.getElementById("openAdminBtn").onclick = () => {
+      adminModal.classList.remove("hidden");
+      document.getElementById("pinGate").classList.remove("hidden");
+      document.getElementById("adminControls").classList.add("hidden");
+      document.getElementById("pinInput").value = "";
+    };
+    document.getElementById("closeAdminBtn").onclick = () => adminModal.classList.add("hidden");
+
+    document.getElementById("verifyPinBtn").onclick = () => {
+      if (document.getElementById("pinInput").value === OWNER_PIN) {
+        document.getElementById("pinGate").classList.add("hidden");
+        document.getElementById("adminControls").classList.remove("hidden");
+        document.getElementById("baseRateInput").value = rateState.usdToMmk;
+        document.getElementById("markupSlider").value = rateState.markupPercent;
+        document.getElementById("markupValueText").textContent = (rateState.markupPercent > 0 ? "+" : "") + rateState.markupPercent + "%";
+      } else {
+        alert("PIN မှားနေပါသည် (Default: 1234)");
+      }
+    };
+
+    document.getElementById("markupSlider").oninput = (e) => {
+      const v = Number(e.target.value);
+      document.getElementById("markupValueText").textContent = (v > 0 ? "+" : "") + v + "%";
+    };
+
+    document.getElementById("saveAdminBtn").onclick = () => {
+      const newRate = Number(document.getElementById("baseRateInput").value);
+      const newMarkup = Number(document.getElementById("markupSlider").value);
+      if (newRate > 0) rateState.usdToMmk = newRate;
+      rateState.markupPercent = newMarkup;
+      rateState.lastUpdated = "Manual (" + new Date().toLocaleTimeString() + ")";
+      saveRateState();
+      adminModal.classList.add("hidden");
+    };
+
+    // Init
+    updateRateUI();
+    renderProducts();
+    renderOrderHistory();
+  </script>
+</body>
+</html>
